@@ -10,6 +10,7 @@ use App\Telegram\Bot;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 /** Pastki (reply) klaviaturaning har bir tugmasi bosilganda javob kelishi kerak — har rol va har tilda */
@@ -42,7 +43,7 @@ class TelegramReplyKeyboardTest extends TestCase
         $roles = [1001 => Role::SuperAdmin, 1002 => Role::Head, 1003 => Role::Teacher, 1004 => Role::Student];
         foreach ($roles as $chat => $role) {
             User::create(['role' => $role, 'status' => UserStatus::Active, 'username' => 'u'.$chat, 'last_name' => 'K', 'first_name' => 'A',
-                'password' => 'secret123', 'consent_at' => now(), 'telegram_chat_id' => $chat, 'telegram_linked_at' => now(),
+                'password' => Str::random(20), 'consent_at' => now(), 'telegram_chat_id' => $chat, 'telegram_linked_at' => now(),
                 'academic_group_id' => $role === Role::Student ? $g->id : null]);
         }
         $dead = [];
@@ -77,7 +78,7 @@ class TelegramReplyKeyboardTest extends TestCase
         config(['telegram.token' => '123:TEST', 'telegram.username' => 'b', 'telegram.mode' => 'polling']);
         Queue::fake();
         User::create(['role' => Role::Head, 'status' => UserStatus::Active, 'username' => 'head1', 'last_name' => 'K', 'first_name' => 'A',
-            'password' => 'secret123', 'consent_at' => now(), 'telegram_chat_id' => 2002, 'telegram_linked_at' => now(), 'telegram_locale' => 'ru']);
+            'password' => Str::random(20), 'consent_at' => now(), 'telegram_chat_id' => 2002, 'telegram_linked_at' => now(), 'telegram_locale' => 'ru']);
         $menuText = fn (array $out) => collect($out)->filter(fn ($x) => $x[0] === 'sendMessage')->pluck('1.text')->implode("\n");
 
         // Telefon emoji variant belgisini olib tashlagan: “⚠ …” (U+FE0F siz)

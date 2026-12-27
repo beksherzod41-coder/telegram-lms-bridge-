@@ -18,6 +18,7 @@ use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 /**
@@ -50,7 +51,7 @@ class TelegramBotLanguagesTest extends TestCase
 
         $mk = fn (string $u, Role $r, int $chat, array $extra = []) => User::create(array_merge([
             'role' => $r, 'status' => UserStatus::Active, 'username' => $u, 'last_name' => 'Demoyev', 'first_name' => 'Demobek',
-            'password' => 'secret123', 'consent_at' => now(), 'telegram_chat_id' => $chat, 'telegram_linked_at' => now(),
+            'password' => Str::random(20), 'consent_at' => now(), 'telegram_chat_id' => $chat, 'telegram_linked_at' => now(),
         ], $extra));
 
         $group = AcademicGroup::create(['name' => 'ENG-101-25']);
@@ -59,7 +60,7 @@ class TelegramBotLanguagesTest extends TestCase
         $teacher = $mk('teacher', Role::Teacher, 1003);
         $student = $mk('student', Role::Student, 1004, ['academic_group_id' => $group->id, 'hemis_id' => '111']);
         User::create(['role' => Role::Student, 'status' => UserStatus::Pending, 'username' => 'pend', 'last_name' => 'Demoyev',
-            'first_name' => 'Demobek', 'password' => 'secret123', 'academic_group_id' => $group->id, 'face_photo_path' => 'faces/x.jpg']);
+            'first_name' => 'Demobek', 'password' => Str::random(20), 'academic_group_id' => $group->id, 'face_photo_path' => 'faces/x.jpg']);
 
         $course = Course::create(['subject_id' => Subject::create(['name' => 'Nazariy mexanika'])->id, 'academic_group_id' => $group->id, 'teacher_id' => $teacher->id]);
         $mkTask = fn (int $n, TaskStatus $s) => tap($course->tasks()->create(['number' => $n, 'title' => 'Muvozanat', 'type' => 'calculation',

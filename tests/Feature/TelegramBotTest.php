@@ -19,6 +19,7 @@ use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class TelegramBotTest extends TestCase
@@ -50,7 +51,7 @@ class TelegramBotTest extends TestCase
 
         $mk = fn (string $u, Role $r, int $chat, array $extra = []) => User::create(array_merge([
             'role' => $r, 'status' => UserStatus::Active, 'username' => $u, 'last_name' => ucfirst($u), 'first_name' => 'Test',
-            'password' => 'secret123', 'consent_at' => now(), 'telegram_chat_id' => $chat, 'telegram_linked_at' => now(),
+            'password' => Str::random(20), 'consent_at' => now(), 'telegram_chat_id' => $chat, 'telegram_linked_at' => now(),
         ], $extra));
 
         $this->group = AcademicGroup::create(['name' => 'ENG-101-25']);
@@ -133,7 +134,7 @@ class TelegramBotTest extends TestCase
     public function test_account_linking_by_deep_link(): void
     {
         $user = User::create(['role' => Role::Student, 'status' => UserStatus::Active, 'username' => 'new', 'last_name' => 'Yangi',
-            'first_name' => 'Ali', 'password' => 'secret123', 'academic_group_id' => $this->group->id]);
+            'first_name' => 'Ali', 'password' => Str::random(20), 'academic_group_id' => $this->group->id]);
 
         $response = $this->actingAs($user)->post('/telegram/link');
         $response->assertRedirect();
@@ -260,7 +261,7 @@ class TelegramBotTest extends TestCase
 
         // Begona oʻqituvchi chaqira olmaydi
         $other = User::create(['role' => Role::Teacher, 'status' => UserStatus::Active, 'username' => 'o', 'last_name' => 'O', 'first_name' => 'O',
-            'password' => 'secret123', 'telegram_chat_id' => 2000]);
+            'password' => Str::random(20), 'telegram_chat_id' => 2000]);
         Course::create(['subject_id' => Subject::create(['name' => 'Boshqa'])->id, 'academic_group_id' => AcademicGroup::create(['name' => 'X-1'])->id, 'teacher_id' => $other->id]);
         $this->press(2000, 'tc:def:'.$attempt->id);
         $this->assertNull(Cache::get('tg-state:2000'));
@@ -271,7 +272,7 @@ class TelegramBotTest extends TestCase
         Storage::disk('local')->put('faces/x.jpg', 'JPEGDATA');
         $this->fresh();
         $new = User::create(['role' => Role::Student, 'status' => UserStatus::Pending, 'username' => 'p', 'last_name' => 'Pending',
-            'first_name' => 'Talaba', 'password' => 'secret123', 'academic_group_id' => $this->group->id, 'face_photo_path' => 'faces/x.jpg',
+            'first_name' => 'Talaba', 'password' => Str::random(20), 'academic_group_id' => $this->group->id, 'face_photo_path' => 'faces/x.jpg',
             'telegram_chat_id' => 3000]);
         $photo = $this->sent(1003, 'sendPhoto');
         $this->assertCount(1, $photo);
@@ -485,7 +486,7 @@ class TelegramBotTest extends TestCase
         // Talabada Telegram “Xavfsizlik” boʻlimining ichida
         $this->actingAs($this->student)->get('/telegram')->assertRedirect(route('student.security').'#telegram');
         $this->actingAs($this->student)->get(route('student.security'))->assertOk()->assertSee('Uzish');
-        $fresh = User::create(['role' => Role::Teacher, 'status' => UserStatus::Active, 'username' => 'nt', 'last_name' => 'N', 'first_name' => 'T', 'password' => 'secret123']);
+        $fresh = User::create(['role' => Role::Teacher, 'status' => UserStatus::Active, 'username' => 'nt', 'last_name' => 'N', 'first_name' => 'T', 'password' => Str::random(20)]);
         $this->actingAs($fresh)->get('/telegram')->assertOk()->assertSee('Telegram’ni ulash');
         $this->actingAs($fresh)->get('/teacher')->assertOk()->assertSee('Telegram’ni ulash');
 
@@ -579,7 +580,7 @@ class TelegramBotTest extends TestCase
 
         // Boshqa fan oʻqituvchisi koʻra olmaydi
         $other = User::create(['role' => Role::Teacher, 'status' => UserStatus::Active, 'username' => 'o', 'last_name' => 'O', 'first_name' => 'O',
-            'password' => 'secret123', 'telegram_chat_id' => 1009, 'telegram_linked_at' => now()]);
+            'password' => Str::random(20), 'telegram_chat_id' => 1009, 'telegram_linked_at' => now()]);
         Course::create(['subject_id' => Subject::create(['name' => 'Boshqa'])->id, 'academic_group_id' => $this->group->id, 'teacher_id' => $other->id]);
         $second = $this->makeAttempt(AttemptStatus::Flagged);
         $this->press(1009, 'tc:raok:'.$second->id);

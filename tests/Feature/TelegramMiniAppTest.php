@@ -16,6 +16,7 @@ use App\Telegram\WebAppAuth;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class TelegramMiniAppTest extends TestCase
@@ -36,9 +37,9 @@ class TelegramMiniAppTest extends TestCase
 
         $group = AcademicGroup::create(['name' => 'ENG-101-25']);
         $teacher = User::create(['role' => Role::Teacher, 'status' => UserStatus::Active, 'username' => 'teacher', 'last_name' => 'T',
-            'first_name' => 'T', 'password' => 'secret123', 'consent_at' => now()]);
+            'first_name' => 'T', 'password' => Str::random(20), 'consent_at' => now()]);
         $this->student = User::create(['role' => Role::Student, 'status' => UserStatus::Active, 'username' => 'student', 'last_name' => 'S',
-            'first_name' => 'Talaba', 'password' => 'secret123', 'consent_at' => now(), 'academic_group_id' => $group->id,
+            'first_name' => 'Talaba', 'password' => Str::random(20), 'consent_at' => now(), 'academic_group_id' => $group->id,
             'hemis_id' => '111', 'telegram_chat_id' => 5005, 'telegram_linked_at' => now()]);
 
         $subject = Subject::create(['name' => 'Nazariy mexanika']);
